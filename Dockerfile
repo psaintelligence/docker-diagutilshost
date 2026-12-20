@@ -1,24 +1,16 @@
+# syntax=docker/dockerfile:1
 
 # https://hub.docker.com/_/ubuntu/tags
-FROM ubuntu:24.04
+FROM docker.io/library/ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 
-# Hello
-LABEL maintainer="Nicholas de Jong <ndejong@threatpatrols.com>"
-LABEL source="https://github.com/threatpatrols/docker-diagutilshost"
-
-# https://storage.googleapis.com/kubernetes-release/release/stable.txt
-# ARG KUBERNETES_RELEASE="v1.30.2"
-
-ARG COMMIT_REF="${COMMIT_REF}"
-LABEL COMMIT_REF="${COMMIT_REF}"
-
-ARG COMMIT_HASH="${COMMIT_HASH}"
-LABEL COMMIT_HASH="${COMMIT_HASH}"
-
-RUN set -x \
-    && export ubuntu_FRONTEND=noninteractive \
-    && apt-get -y update \
-    && apt-get install -y --no-install-recommends \
+# Install diagnostic utilities and Docker CLI
+# hadolint ignore=DL3008,SC1091
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && \
+    export DEBIAN_FRONTEND=noninteractive && \
+    apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    apt-get install -y --no-install-recommends \
         bash \
         ca-certificates \
         conntrack \
@@ -30,44 +22,48 @@ RUN set -x \
         iproute2 \
         iputils-ping \
         jq \
+        lsof \
         mysql-client \
         net-tools \
         netcat-traditional \
         nmap \
         openssh-client \
         openssl \
-        psmisc \
         postgresql-client \
+        psmisc \
         redis-tools \
         strace \
-        sudo \
-        lsof \
         tcpdump \
         traceroute \
-        wget \
-        vim
+        vim \
+        wget && \
+    install -m 0755 -d /etc/apt/keyrings && \
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc && \
+    chmod a+r /etc/apt/keyrings/docker.asc && \
+    . /etc/os-release && \
+    printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu %s stable\n' \
+        "$(dpkg --print-architecture)" "${VERSION_CODENAME}" > /etc/apt/sources.list.d/docker.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends docker-ce-cli && \
+    cp /etc/skel/.bash_* /etc/skel/.profile /root/ && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN set -x \
-    && install -m 0755 -d /etc/apt/keyrings \
-    && curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc \
-    && chmod a+r /etc/apt/keyrings/docker.asc \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-      docker-ce-cli
+# Build metadata for OCI labels (placed late to preserve layer cache)
+ARG COMMIT_REF="unknown"
+ARG COMMIT_HASH="unknown"
+ARG BUILD_DATE="unknown"
 
-RUN set -x \
-    && export ubuntu_FRONTEND=noninteractive \
-    && apt-get clean \
-    && apt-get autoremove -y \
-    && rm -rf /var/lib/apt/lists/*
+LABEL org.opencontainers.image.title="Docker DiagUtilsHost" \
+      org.opencontainers.image.description="Ubuntu-based network, database, and container diagnostic toolbox" \
+      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.ai>" \
+      org.opencontainers.image.vendor="PSA Intelligence" \
+      org.opencontainers.image.source="https://github.com/psaintelligence/docker-diagutilshost" \
+      org.opencontainers.image.url="https://github.com/psaintelligence/docker-diagutilshost" \
+      org.opencontainers.image.documentation="https://github.com/psaintelligence/docker-diagutilshost#readme" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${COMMIT_REF}" \
+      org.opencontainers.image.revision="${COMMIT_HASH}" \
+      org.opencontainers.image.created="${BUILD_DATE}"
 
-#RUN set -x \
-#    && curl -L "https://dl.k8s.io/release/${KUBERNETES_RELEASE}/bin/linux/amd64/kubectl" -o /usr/local/bin/kubectl \
-#    && chmod 755 /usr/local/bin/kubectl
-
-RUN set -x \
-    && cp /etc/skel/.bash_* /root/ \
-    && cp /etc/skel/.profile /root/
-
-CMD [ "/bin/bash" ]
+CMD ["/bin/bash"]
