@@ -87,7 +87,7 @@ assert_eq "OCI label source" \
 # 2. Core diagnostic binaries available in PATH
 tools_check="$(docker run --rm "${IMAGE}" bash -c '
   missing=""
-  for bin in conntrack curl dig docker htop httping iperf3 ip ping jq lsof mysql netstat nc nmap ssh openssl psql redis-cli strace tcpdump traceroute vim wget; do
+  for bin in conntrack curl dig docker htop httping iperf3 ip ping jq lsof mtr mysql netstat nc nmap ssh openssl psql redis-cli socat strace tcpdump traceroute vim wget; do
     command -v "$bin" >/dev/null 2>&1 || missing="$missing $bin"
   done
   printf "%s" "${missing# }"
@@ -97,6 +97,14 @@ assert_eq "all diagnostic tools are installed" "${tools_check}" ""
 # 3. Clean apt lists
 apt_files="$(docker run --rm "${IMAGE}" find /var/lib/apt/lists -type f)"
 assert_eq "/var/lib/apt/lists has no leftover files" "${apt_files}" ""
+
+# 4. HEALTHCHECK metadata is present
+hc="$(docker inspect --format '{{if .Config.Healthcheck}}{{.Config.Healthcheck.Test}}{{else}}none{{end}}' "${IMAGE}")"
+if [[ "${hc}" != "none" ]]; then
+  pass "HEALTHCHECK is configured"
+else
+  fail "HEALTHCHECK is configured" "expected Healthcheck to be set"
+fi
 
 printf '\nContainer tests: %d passed, %d failed\n' "${PASSED}" "${FAILED}"
 [[ "${FAILED}" -eq 0 ]]

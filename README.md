@@ -44,7 +44,7 @@ See [`examples/docker-compose.yml`](examples/docker-compose.yml) for a ready-to-
 
 | Category | Packages / Tools |
 | --- | --- |
-| **Networking** | `conntrack`, `curl`, `dnsutils` (`dig`, `nslookup`), `httping`, `iperf3`, `iproute2` (`ip`, `ss`), `iputils-ping`, `net-tools`, `netcat-traditional`, `nmap`, `openssh-client`, `openssl`, `tcpdump`, `traceroute`, `wget` |
+| **Networking** | `bind9-dnsutils` (`dig`, `nslookup`), `conntrack`, `curl`, `httping`, `iperf3`, `iproute2` (`ip`, `ss`), `iputils-ping`, `mtr-tiny` (`mtr`), `net-tools`, `netcat-openbsd` (`nc`), `nmap`, `openssh-client`, `openssl`, `socat`, `tcpdump`, `traceroute`, `wget` |
 | **Databases** | `mysql-client`, `postgresql-client`, `redis-tools` |
 | **System & Files** | `bash`, `htop`, `jq`, `lsof`, `psmisc`, `strace`, `vim` |
 | **Containers** | `docker-ce-cli` |
