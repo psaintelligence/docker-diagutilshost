@@ -5,11 +5,11 @@
 
 Maintained by **[PSA Intelligence](https://github.com/psaintelligence)**.
 
-An Ubuntu 24.04 (`noble`) diagnostic toolbox container packed with network, database, system, and Docker CLI utilities for debugging container environments and Kubernetes clusters.
+An Ubuntu 26.04 (`resolute`) diagnostic toolbox container packed with network, database, system, and Docker CLI utilities for debugging container environments and Kubernetes clusters.
 
 ## Features
 
-- Built on digest-pinned `ubuntu:24.04` with a single consolidated package layer.
+- Built on digest-pinned `ubuntu:26.04` with a single consolidated package layer.
 - Includes network (`curl`, `dig`, `httping`, `iperf3`, `ip`, `nc`, `nmap`, `tcpdump`, `traceroute`), database (`mysql`, `psql`, `redis-cli`), system (`conntrack`, `htop`, `lsof`, `psmisc`, `strace`), and container (`docker`) diagnostic tools.
 - Intentionally runs as `root` so packet capture (`tcpdump`), tracing (`strace`), connection tracking (`conntrack`), and raw-socket scanning (`nmap`) work out of the box when attached to a debug namespace or pod.
 
