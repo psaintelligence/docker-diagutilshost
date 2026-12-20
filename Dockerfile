@@ -56,7 +56,7 @@ ARG BUILD_DATE="unknown"
 
 LABEL org.opencontainers.image.title="Docker DiagUtilsHost" \
       org.opencontainers.image.description="Ubuntu-based network, database, and container diagnostic toolbox" \
-      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.ai>" \
+      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.com>" \
       org.opencontainers.image.vendor="PSA Intelligence" \
       org.opencontainers.image.source="https://github.com/psaintelligence/docker-diagutilshost" \
       org.opencontainers.image.url="https://github.com/psaintelligence/docker-diagutilshost" \
