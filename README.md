@@ -36,6 +36,10 @@ docker run --rm -it --network container:<target-container> \
 kubectl debug -it <pod> --image=ghcr.io/psaintelligence/diagutilshost:latest
 ```
 
+### Docker Compose
+
+See [`examples/docker-compose.yml`](examples/docker-compose.yml) for a ready-to-use interactive/attachable service definition.
+
 ## Included Tools
 
 | Category | Packages / Tools |

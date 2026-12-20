@@ -1,0 +1,11 @@
+services:
+  diagutilshost:
+    image: ghcr.io/psaintelligence/diagutilshost:latest  # or psaintelligence/diagutilshost:latest
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]
+    # Uncomment to capture packets, inspect conntrack, or attach to another service's network namespace:
+    # cap_add:
+    #   - NET_ADMIN
+    #   - NET_RAW
+    # network_mode: "service:<target-service>"
